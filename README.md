@@ -3,13 +3,13 @@
 ![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-1.0.0-009688)
 ![Scikit--Learn](https://img.shields.io/badge/Scikit--Learn-1.3%2B-orange)
-![Tests](https://img.shields.io/badge/Tests-45%20Passing-brightgreen)
-![Status](https://img.shields.io/badge/Status-Entrega%20Final-success)
+![Tests](https://img.shields.io/badge/Tests-52%20Passing-brightgreen)
+![Status](https://img.shields.io/badge/Status-Proyecto%20Final%20Agente%20IA-success)
 
 > **Materia:** Tópicos y Programación Avanzada  
-> **Integrantes del Equipo:**  
-> - **Nicolás** (`@Nicolas-zv`): Administrador del Repositorio / Datos, EDA, Naive Bayes y Backend FastAPI.  
-> - **Roberto** (`@Roberto`): Pipeline de NLP, Regresión Logística con GridSearchCV y Frontend Web Interactivo.
+> **Versión Base (1er Parcial):** Tag [`entrega-final`](https://github.com/torrezrobert/SaborIA-Agente/releases/tag/entrega-final) (consolidada en `86ab3ac`)  
+> **Desarrollo del Proyecto Final (Individual):** **Roberto** (`@torrezrobert`) — Agente Auditor IA (`Plan-and-Execute` + `Paralelización` con Google Gemini)  
+> **Equipo Base (1er Parcial):** Nicolás (`@Nicolas-zv`) y Roberto (`@Roberto`)
 
 ---
 
@@ -24,7 +24,8 @@
   - **Regresión Logística:** Optimizado con validación cruzada estratificada de 5 pliegues (`StratifiedKFold`) y `GridSearchCV`.
 - **API REST Robusta con FastAPI:** Endpoints de inferencia individual, predicción por lotes (batch), inspección paso a paso del pipeline NLP y métricas.
 - **Frontend Interactivo Glassmorphism:** Cuatro pestañas con analizador en tiempo real, visualizador dinámico de NLP, dashboard de métricas con matriz de confusión y análisis cualitativo de fallos.
-- **Calidad de Código y Reproducibilidad:** Batería de **45 pruebas automatizadas** con `pytest` y serialización de modelos con `joblib`.
+- **Agente Auditor IA (Proyecto Final):** Orquestador basado en **Plan-and-Execute** + **Paralelización** con Google Gemini (`src/agent/`), conectado al clasificador real de SaborIA, replanificación ante baja confianza o fallo, límite de herramientas y registro persistente en `logs/agent_traces.jsonl`.
+- **Calidad de Código y Reproducibilidad:** Batería de **52 pruebas automatizadas** con `pytest` y serialización de modelos con `joblib`.
 
 ---
 
@@ -98,6 +99,21 @@ pip install -r requirements.txt
 
 *(Opcional: Si spaCy requiere el modelo en español, se descarga automáticamente al primer uso o manualmente con: `python -m spacy download es_core_news_sm`)*
 
+### Paso 4: Configurar variables de entorno del Agente IA (Proyecto Final)
+Copia `.env.example` a `.env` en la raíz del proyecto y coloca tu clave de Google AI Studio:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Contenido mínimo de `.env` (ignorado por Git):
+```env
+GEMINI_API_KEY=tu_api_key_de_google_ai_studio
+GEMINI_MODEL=gemini-flash-lite-latest
+AGENT_MAX_TOOL_CALLS=6
+AGENT_LLM_TIMEOUT=25
+```
+
 ---
 
 ## 🧪 4. Ejecución de Pruebas Automatizadas
@@ -108,7 +124,7 @@ Para validar que todos los módulos (NLP, modelos y endpoints de la API) se encu
 python -m pytest
 ```
 
-> **Resultado:** 45 pruebas aprobadas exitosamente (`45 passed`).
+> **Resultado:** 52 pruebas aprobadas exitosamente (`52 passed`).
 
 ---
 
@@ -152,6 +168,8 @@ uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 | `POST` | `/preprocess` | Desglose paso a paso de las 5 fases del pipeline NLP |
 | `GET` | `/metrics` | Métricas de rendimiento y matriz de confusión en JSON |
 | `GET` | `/errors` | Casos de estudio y análisis cualitativo de fallos |
+| `POST` | `/agent/audit` | Orquesta el Agente Auditor (`Plan-and-Execute` + `Paralelización`) |
+| `GET` | `/agent/logs` | Consulta las últimas trazas de ejecución registradas |
 
 ---
 
@@ -195,7 +213,8 @@ SaborIA/
 │   ├── COMPARACION_MODELOS.md      # Comparativa técnica entre modelos
 │   ├── COMPARACION_NLP.md          # Comparativa Stemming vs Lematización
 │   ├── DATASET.md                  # Documentación del dataset gastronómico
-│   ├── informe_tecnico.md          # Informe técnico consolidado de ingeniería
+│   ├── informe_tecnico.md          # Informe técnico del 1er parcial
+│   ├── informe_proyecto_final.md   # Informe técnico del Agente IA (Proyecto Final)
 │   └── SaborIA_Mejorado.pptx       # Diapositivas de presentación del proyecto
 ├── frontend/
 │   ├── index.html                  # Interfaz web principal
@@ -210,6 +229,12 @@ SaborIA/
 │   ├── 01_analisis_exploratorio.ipynb # EDA documentado y frecuencias léxicas
 │   └── 02_experimentos_nlp_ml.ipynb   # Experimentos NLP, n-gramas y modelos ML
 ├── src/
+│   ├── agent/
+│   │   ├── config.py               # Carga de .env y límites del agente
+│   │   ├── llm_client.py           # Cliente asíncrono Google Gemini JSON
+│   │   ├── tools.py                # Herramientas SaborIA y presupuesto
+│   │   ├── logger.py               # Registro JSONL de trazas
+│   │   └── planner_executor.py     # Plan-and-Execute + Paralelización
 │   ├── models/
 │   │   ├── logistic_regression.py  # Clasificador y optimización GridSearchCV
 │   │   └── train.py                # Script reproducible de entrenamiento
@@ -222,6 +247,7 @@ SaborIA/
 │   ├── stopwords_es.py             # Stopwords con negaciones protegidas
 │   └── entrenar_naive_bayes.py     # Script de entrenamiento Naive Bayes
 ├── tests/
+│   ├── test_agent.py               # Pruebas del Agente Auditor (5 casos y API)
 │   ├── test_api.py                 # Pruebas de integración de la API
 │   ├── test_normalizer.py          # Pruebas de normalización
 │   ├── test_tokenizer.py           # Pruebas de tokenización
@@ -239,4 +265,5 @@ SaborIA/
 
 Para consultar el registro de commits, responsabilidades por etapa y trazabilidad de Git según la rúbrica de evaluación individual (60 pts):
 - Consulta **[CONTRIBUCIONES.md](CONTRIBUCIONES.md)**.
-- Consulta el informe técnico consolidado en **[docs/informe_tecnico.md](docs/informe_tecnico.md)**.
+- Consulta el informe técnico del 1er parcial en **[docs/informe_tecnico.md](docs/informe_tecnico.md)**.
+- Consulta el informe técnico del Agente IA (Proyecto Final) en **[docs/informe_proyecto_final.md](docs/informe_proyecto_final.md)**.
