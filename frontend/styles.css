@@ -1388,6 +1388,166 @@ body {
 }
 
 /* ==========================================================================
+   Tab 5: Agente Auditor IA
+   ========================================================================== */
+.agent-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.agent-result-display {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.agent-result-display.hidden {
+  display: none;
+}
+
+.agent-patterns-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agent-user-message {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-glass);
+  color: #f1f5f9;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.agent-subsection {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+
+.agent-subsection.hidden {
+  display: none;
+}
+
+.agent-subsection h4 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.agent-plan-list {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: #e2e8f0;
+}
+
+.plan-step-replanned {
+  color: #fde68a;
+}
+
+.agent-replan-note {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  margin-bottom: 10px;
+}
+
+.agent-replan-note.hidden {
+  display: none;
+}
+
+.agent-meta-text {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.parallel-branches-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.parallel-branch-pill {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.parallel-branch-pill strong {
+  color: #f8fafc;
+}
+
+.agent-predictions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agent-pred-item {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.85rem;
+}
+
+.agent-pred-item p {
+  margin-top: 6px;
+  color: #e2e8f0;
+}
+
+.agent-diagnosis-box {
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agent-diagnosis-box ul {
+  padding-left: 20px;
+}
+
+.btn-compact {
+  padding: 7px 14px;
+  font-size: 0.8rem;
+}
+
+.agent-trace-pre {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+/* ==========================================================================
    Footer
    ========================================================================== */
 .app-footer {

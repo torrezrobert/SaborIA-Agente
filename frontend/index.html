@@ -54,6 +54,9 @@
           <button class="nav-tab" data-tab="tab-errores" id="tab-btn-errores" role="tab">
             Casos de Estudio y Errores
           </button>
+          <button class="nav-tab" data-tab="tab-agente" id="tab-btn-agente" role="tab">
+            Agente Auditor IA
+          </button>
         </nav>
       </div>
 
@@ -530,6 +533,105 @@
         <div class="error-cases-grid" id="error-cases-container">
           <!-- Cargado dinámicamente desde /errors o fallback precargado -->
         </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: AGENTE AUDITOR IA (PLAN-AND-EXECUTE + PARALELIZACIÓN) -->
+    <!-- ========================================== -->
+    <section id="tab-agente" class="tab-pane" role="tabpanel">
+      <div class="section-hero">
+        <span class="hero-chip">Proyecto Final • Plan-and-Execute y Paralelización</span>
+        <h2>Agente Auditor de Experiencia Gastronómica</h2>
+        <p>Orquesta la auditoría de reseñas mediante planificación verificable, ejecución paralela con el modelo real de SaborIA y replanificación adaptativa ante ambigüedad o fallos.</p>
+      </div>
+
+      <div class="analizador-grid">
+        <!-- Panel Izquierdo: Solicitud y Casos de Prueba -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h3>Solicitud de Auditoría</h3>
+            <span class="char-counter" id="agent-char-counter">0 caracteres</span>
+          </div>
+
+          <div class="preset-buttons-container">
+            <span class="preset-label">Escenarios reproducibles del enunciado:</span>
+            <div class="preset-buttons">
+              <button type="button" class="btn-preset btn-agent-preset" data-simular-fallo="false" data-text="Audita estas dos reseñas del fin de semana: 1) La pasta trufada estuvo deliciosa y el servicio fue muy atento. 2) Esperamos cuarenta minutos por la cuenta y la sopa llegó fría.">Caso 1: Auditoría Multi-Reseña</button>
+              <button type="button" class="btn-preset btn-agent-preset" data-simular-fallo="false" data-text="Audita esta reseña ambigua: La comida no estuvo mala, aunque el local estaba algo ruidoso y los precios son regulares.">Caso 2: Replanificación NLP</button>
+              <button type="button" class="btn-preset btn-agent-preset" data-simular-fallo="false" data-text="Por favor realiza una auditoría completa de las reseñas de ayer por la noche.">Caso 3: Solicitud Incompleta</button>
+              <button type="button" class="btn-preset btn-agent-preset" data-simular-fallo="false" data-text="Explícame las causas principales de la Segunda Guerra Mundial.">Caso 4: Fuera de Alcance</button>
+              <button type="button" class="btn-preset btn-agent-preset" data-simular-fallo="true" data-text="Audita esta reseña: La atención fue rápida y los postres excelentes.">Caso 5: Fallo de Predicción</button>
+            </div>
+          </div>
+
+          <textarea id="agent-input" class="custom-textarea" placeholder="Escribe una solicitud de auditoría incluyendo una o varias reseñas de restaurante..." rows="5"></textarea>
+
+          <label class="agent-checkbox-row">
+            <input type="checkbox" id="agent-simulate-failure">
+            <span>Simular fallo del servicio de predicción de SaborIA (Caso 5)</span>
+          </label>
+
+          <div class="card-actions">
+            <button id="btn-run-agent" class="btn-primary">
+              Ejecutar Agente Auditor
+            </button>
+            <button id="btn-clear-agent" class="btn-secondary">
+              Limpiar
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Resultado Estructurado del Agente -->
+        <div class="card glass-card result-card">
+          <div class="card-header">
+            <h3>Resultado de la Orquestación</h3>
+            <span class="model-badge" id="agent-route-badge">En espera</span>
+          </div>
+
+          <div id="agent-placeholder" class="result-placeholder">
+            <div class="placeholder-title">Agente en espera</div>
+            <p>Selecciona uno de los 5 escenarios de prueba o escribe una solicitud para observar el plan generado, la ejecución paralela y el diagnóstico final.</p>
+          </div>
+
+          <div id="agent-result-display" class="agent-result-display hidden">
+            <div class="agent-patterns-row" id="agent-patterns-row"></div>
+            <div class="agent-user-message" id="agent-user-message"></div>
+
+            <div class="agent-subsection" id="agent-plan-section">
+              <h4>Plan de Ejecución</h4>
+              <div id="agent-replan-note" class="agent-replan-note hidden"></div>
+              <ol class="agent-plan-list" id="agent-plan-list"></ol>
+            </div>
+
+            <div class="agent-subsection hidden" id="agent-parallel-section">
+              <h4>Ejecución Concurrente (Paralelización)</h4>
+              <div class="agent-parallel-summary" id="agent-parallel-summary"></div>
+            </div>
+
+            <div class="agent-subsection hidden" id="agent-predictions-section">
+              <h4>Predicciones Reales de SaborIA</h4>
+              <div id="agent-predictions-list" class="agent-predictions-list"></div>
+            </div>
+
+            <div class="agent-subsection hidden" id="agent-diagnosis-section">
+              <h4>Diagnóstico Ejecutivo</h4>
+              <div id="agent-diagnosis-box" class="agent-diagnosis-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registro de Trazas de Ejecución -->
+      <div class="card glass-card model-comparison-card">
+        <div class="card-header">
+          <h3>Registro de Trazas y Auditoría de Ejecución</h3>
+          <button type="button" id="btn-refresh-agent-logs" class="btn-secondary btn-compact">
+            Actualizar Trazas
+          </button>
+        </div>
+        <p class="section-desc">Evidencia reproducible de ruta seleccionada, herramientas invocadas, tiempos concurrentes y errores registrados.</p>
+        <pre id="agent-trace-output" class="agent-trace-pre">Ejecuta el agente o presiona "Actualizar Trazas" para inspeccionar el registro JSON.</pre>
       </div>
     </section>
 

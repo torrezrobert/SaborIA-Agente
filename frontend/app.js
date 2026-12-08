@@ -82,6 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupPrediction();
   setupBatch();
   setupPipeline();
+  setupAgent();
   checkApiHealth();
   renderMetrics(METRICAS_FALLBACK);
   renderModelsComparison(COMPARATIVA_MODELOS_FALLBACK);
@@ -884,4 +885,208 @@ function resetAtmosphereTheme() {
   if (glowTop) glowTop.style.background = "radial-gradient(circle, #6366f1 0%, rgba(139, 92, 246, 0.6) 40%, transparent 70%)";
   if (glowBottom) glowBottom.style.background = "radial-gradient(circle, #ec4899 0%, rgba(244, 63, 94, 0.5) 40%, transparent 70%)";
   if (cursor) cursor.style.background = "radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.08) 35%, transparent 70%)";
+}
+
+/* ==========================================================================
+   8. Agente Auditor IA (Plan-and-Execute + Paralelización)
+   ========================================================================== */
+function setupAgent() {
+  const input = document.getElementById("agent-input");
+  const counter = document.getElementById("agent-char-counter");
+  const btnRun = document.getElementById("btn-run-agent");
+  const btnClear = document.getElementById("btn-clear-agent");
+  const btnRefreshLogs = document.getElementById("btn-refresh-agent-logs");
+  const simCheckbox = document.getElementById("agent-simulate-failure");
+  const presets = document.querySelectorAll(".btn-agent-preset");
+
+  if (!input || !btnRun) return;
+
+  input.addEventListener("input", () => {
+    if (counter) counter.textContent = `${input.value.length} caracteres`;
+  });
+
+  presets.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const texto = btn.getAttribute("data-text") || "";
+      const simular = btn.getAttribute("data-simular-fallo") === "true";
+      input.value = texto;
+      if (counter) counter.textContent = `${texto.length} caracteres`;
+      if (simCheckbox) simCheckbox.checked = simular;
+      ejecutarAgenteAuditor(texto, simular);
+    });
+  });
+
+  btnRun.addEventListener("click", () => {
+    const texto = input.value.trim();
+    if (!texto) {
+      alert("Por favor escribe una solicitud para el agente.");
+      input.focus();
+      return;
+    }
+    ejecutarAgenteAuditor(texto, Boolean(simCheckbox && simCheckbox.checked));
+  });
+
+  if (btnClear) {
+    btnClear.addEventListener("click", () => {
+      input.value = "";
+      if (counter) counter.textContent = "0 caracteres";
+      if (simCheckbox) simCheckbox.checked = false;
+      document.getElementById("agent-placeholder").classList.remove("hidden");
+      document.getElementById("agent-result-display").classList.add("hidden");
+      document.getElementById("agent-route-badge").textContent = "En espera";
+    });
+  }
+
+  if (btnRefreshLogs) {
+    btnRefreshLogs.addEventListener("click", cargarLogsAgente);
+  }
+}
+
+async function ejecutarAgenteAuditor(solicitud, simularFalloPrediccion) {
+  const btn = document.getElementById("btn-run-agent");
+  const placeholder = document.getElementById("agent-placeholder");
+  const display = document.getElementById("agent-result-display");
+
+  btn.disabled = true;
+  btn.textContent = "Orquestando agente...";
+
+  try {
+    const res = await fetch(`${API_BASE}/agent/audit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        solicitud,
+        simular_fallo_prediccion: simularFalloPrediccion
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.detail || `Error HTTP ${res.status}`);
+    }
+
+    renderResultadoAgente(data);
+    cargarLogsAgente();
+  } catch (err) {
+    document.getElementById("agent-route-badge").textContent = "ERROR DE CONEXION";
+    document.getElementById("agent-patterns-row").innerHTML = "";
+    document.getElementById("agent-user-message").textContent =
+      `No se pudo ejecutar el agente en el backend: ${err.message}`;
+    document.getElementById("agent-plan-section").classList.add("hidden");
+    document.getElementById("agent-parallel-section").classList.add("hidden");
+    document.getElementById("agent-predictions-section").classList.add("hidden");
+    document.getElementById("agent-diagnosis-section").classList.add("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Ejecutar Agente Auditor";
+    placeholder.classList.add("hidden");
+    display.classList.remove("hidden");
+  }
+}
+
+function renderResultadoAgente(data) {
+  document.getElementById("agent-route-badge").textContent = `${data.ruta} (${data.duracion_total_ms} ms)`;
+
+  const patternsRow = document.getElementById("agent-patterns-row");
+  patternsRow.innerHTML = (data.patrones_activados || [])
+    .map(p => `<span class="tag-info">${escapeHtml(p)}</span>`)
+    .join("");
+
+  document.getElementById("agent-user-message").textContent = data.mensaje_usuario || "";
+
+  // Plan de ejecución
+  const planSection = document.getElementById("agent-plan-section");
+  const planList = document.getElementById("agent-plan-list");
+  const replanNote = document.getElementById("agent-replan-note");
+  const pasos = (data.plan_ajustado && data.plan_ajustado.pasos) || [];
+
+  planSection.classList.remove("hidden");
+  planList.innerHTML = pasos.map(paso => {
+    const extraClass = paso.agregado_por_replanificacion ? "plan-step-replanned" : "";
+    const etiquetaExtra = paso.agregado_por_replanificacion ? " [Replanificado]" : "";
+    return `<li class="${extraClass}"><strong>${escapeHtml(paso.accion)}</strong>${etiquetaExtra}: ${escapeHtml(paso.descripcion || "")}</li>`;
+  }).join("");
+
+  if (data.replanificacion && data.motivo_replanificacion) {
+    replanNote.textContent = `Replanificación activada: ${data.motivo_replanificacion}`;
+    replanNote.classList.remove("hidden");
+  } else {
+    replanNote.classList.add("hidden");
+  }
+
+  // Ejecución paralela
+  const parallelSection = document.getElementById("agent-parallel-section");
+  const parallelSummary = document.getElementById("agent-parallel-summary");
+  if (data.ejecucion_paralela) {
+    parallelSection.classList.remove("hidden");
+    const ep = data.ejecucion_paralela;
+    const ramas = ep.ramas || {};
+    const detalleRamas = Object.entries(ramas).map(([nombre, info]) => {
+      const tiempo = info.duracion_ms != null ? `${info.duracion_ms} ms` : "error";
+      return `<div class="parallel-branch-pill"><span>${escapeHtml(nombre)}</span><strong>${escapeHtml(info.estado)} (${tiempo})</strong></div>`;
+    }).join("");
+    const ahorroTexto = ep.suma_secuencial_ms != null
+      ? `Tiempo paralelo real: <strong>${ep.duracion_paralela_ms} ms</strong> frente a suma secuencial de <strong>${ep.suma_secuencial_ms} ms</strong>.`
+      : `Tiempo paralelo medido: <strong>${ep.duracion_paralela_ms} ms</strong>.`;
+    parallelSummary.innerHTML = `<p class="agent-meta-text">${ahorroTexto}</p><div class="parallel-branches-grid">${detalleRamas}</div>`;
+  } else {
+    parallelSection.classList.add("hidden");
+  }
+
+  // Predicciones reales de SaborIA
+  const predSection = document.getElementById("agent-predictions-section");
+  const predList = document.getElementById("agent-predictions-list");
+  if (Array.isArray(data.predicciones_saboria) && data.predicciones_saboria.length > 0) {
+    predSection.classList.remove("hidden");
+    predList.innerHTML = data.predicciones_saboria.map(p => {
+      const sent = p.sentimiento_predicho || "neutral";
+      const badgeClass = sent === "positivo" ? "badge-pos" : sent === "negativo" ? "badge-neg" : "badge-neu";
+      return `
+        <div class="agent-pred-item">
+          <span class="badge ${badgeClass}">${escapeHtml(sent.toUpperCase())} (${(p.confianza * 100).toFixed(1)}%)</span>
+          <p>${escapeHtml(p.texto)}</p>
+        </div>
+      `;
+    }).join("");
+  } else {
+    predSection.classList.add("hidden");
+  }
+
+  // Diagnóstico ejecutivo
+  const diagSection = document.getElementById("agent-diagnosis-section");
+  const diagBox = document.getElementById("agent-diagnosis-box");
+  if (data.diagnostico) {
+    diagSection.classList.remove("hidden");
+    const d = data.diagnostico;
+    const acciones = (d.acciones_recomendadas || [])
+      .map(a => `<li>${escapeHtml(a)}</li>`)
+      .join("");
+    diagBox.innerHTML = `
+      <p><strong>Nivel de riesgo:</strong> ${escapeHtml((d.nivel_riesgo || "").toUpperCase())}</p>
+      <p><strong>Acciones recomendadas:</strong></p>
+      <ul>${acciones}</ul>
+      <p><strong>Respuesta sugerida al cliente:</strong> "${escapeHtml(d.respuesta_sugerida || "")}"</p>
+    `;
+  } else {
+    diagSection.classList.add("hidden");
+  }
+
+  // Traza actual
+  document.getElementById("agent-trace-output").textContent = JSON.stringify(data, null, 2);
+}
+
+async function cargarLogsAgente() {
+  const out = document.getElementById("agent-trace-output");
+  if (!out) return;
+  try {
+    const res = await fetch(`${API_BASE}/agent/logs?limite=5`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.trazas && data.trazas.length > 0 && out.textContent.startsWith("Ejecuta el agente")) {
+        out.textContent = JSON.stringify(data.trazas, null, 2);
+      }
+    }
+  } catch (e) {
+    console.warn("No se pudieron cargar trazas del agente:", e);
+  }
 }
