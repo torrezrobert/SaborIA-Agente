@@ -167,7 +167,7 @@ async function checkApiHealth() {
    3. Botones de Ejemplos Rápidos
    ========================================================================== */
 function setupPresets() {
-  const presetButtons = document.querySelectorAll(".btn-preset");
+  const presetButtons = document.querySelectorAll("#tab-analizador .btn-preset");
   const inputReview = document.getElementById("input-review");
 
   presetButtons.forEach(btn => {
@@ -705,17 +705,21 @@ function setupAgent() {
   }
 
   if (btnRefreshLogs) {
-    btnRefreshLogs.addEventListener("click", cargarLogsAgente);
+    btnRefreshLogs.addEventListener("click", () => cargarLogsAgente(true));
   }
 }
 
 async function ejecutarAgenteAuditor(solicitud, simularFalloPrediccion) {
   const btn = document.getElementById("btn-run-agent");
+  const presetButtons = document.querySelectorAll(".btn-agent-preset");
+  const routeBadge = document.getElementById("agent-route-badge");
   const placeholder = document.getElementById("agent-placeholder");
   const display = document.getElementById("agent-result-display");
 
   btn.disabled = true;
   btn.textContent = "Orquestando agente...";
+  presetButtons.forEach(b => { b.disabled = true; });
+  if (routeBadge) routeBadge.textContent = "Ejecutando...";
 
   try {
     const res = await fetch(`${API_BASE}/agent/audit`, {
@@ -746,6 +750,7 @@ async function ejecutarAgenteAuditor(solicitud, simularFalloPrediccion) {
   } finally {
     btn.disabled = false;
     btn.textContent = "Ejecutar Agente Auditor";
+    presetButtons.forEach(b => { b.disabled = false; });
     placeholder.classList.add("hidden");
     display.classList.remove("hidden");
   }
@@ -842,14 +847,14 @@ function renderResultadoAgente(data) {
   document.getElementById("agent-trace-output").textContent = JSON.stringify(data, null, 2);
 }
 
-async function cargarLogsAgente() {
+async function cargarLogsAgente(forzar = false) {
   const out = document.getElementById("agent-trace-output");
   if (!out) return;
   try {
     const res = await fetch(`${API_BASE}/agent/logs?limite=5`);
     if (res.ok) {
       const data = await res.json();
-      if (data.trazas && data.trazas.length > 0 && out.textContent.startsWith("Ejecuta el agente")) {
+      if (data.trazas && data.trazas.length > 0 && (forzar || out.textContent.startsWith("Ejecuta el agente"))) {
         out.textContent = JSON.stringify(data.trazas, null, 2);
       }
     }

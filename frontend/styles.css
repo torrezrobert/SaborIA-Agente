@@ -559,8 +559,10 @@ body {
 }
 
 .batch-results-container.hidden,
+.result-placeholder.hidden,
+.result-display.hidden,
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 /* ==========================================================================
