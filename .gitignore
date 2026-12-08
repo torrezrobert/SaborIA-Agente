@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .env
 .vscode/
+logs/*.jsonl
 docs/enunciado_proyecto.md
 
 # Guiones y apuntes personales de defensa
@@ -18,4 +19,4 @@ requeriments.txt
 Thumbs.db
 Desktop.ini
 .DS_Store
-
+

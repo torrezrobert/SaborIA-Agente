@@ -4,9 +4,16 @@ from pathlib import Path
 import joblib
 import json
 from src.models.logistic_regression import ClasificadorRegresionLogistica
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from src.agent import (
+    AgenteAuditorSaborIA,
+    ClienteGemini,
+    ErrorClienteLLM,
+    RegistroTrazasAgente,
+)
+from src.agent.config import MAX_LONGITUD_SOLICITUD, obtener_config_agente
 from src.nlp.pipeline import PipelineNLP
 # Crear aplicación FastAPI
 app = FastAPI(
@@ -205,6 +212,86 @@ def predecir_lote(lote: LoteResenas):
     return resultados
 
 
+registro_trazas_agente = RegistroTrazasAgente()
+
+
+def _predecir_con_saboria(textos: list[str]) -> list[dict]:
+    """Ejecuta el clasificador real de Regresión Logística de SaborIA para el agente."""
+    if modelo_logistico is None:
+        raise RuntimeError("El modelo de regresión logística no está disponible.")
+
+    predicciones = modelo_logistico.predecir(textos)
+    probabilidades_lista = modelo_logistico.predecir_probabilidades(textos)
+    resultados = []
+
+    for texto, prediccion, probabilidades_originales in zip(
+        textos, predicciones, probabilidades_lista
+    ):
+        sentimiento = str(prediccion)
+        probabilidades = {
+            str(clase): float(valor)
+            for clase, valor in probabilidades_originales.items()
+        }
+        resultados.append(
+            {
+                "texto": texto,
+                "modelo": "regresion_logistica",
+                "sentimiento_predicho": sentimiento,
+                "confianza": probabilidades[sentimiento],
+                "probabilidades": probabilidades,
+            }
+        )
+    return resultados
+
+
+def _crear_agente_auditor() -> AgenteAuditorSaborIA:
+    """Construye una instancia del Agente Auditor con la configuración vigente."""
+    config = obtener_config_agente()
+    cliente_llm = ClienteGemini(
+        api_key=config.api_key,
+        modelo=config.modelo,
+        timeout_segundos=config.timeout_segundos,
+    )
+    return AgenteAuditorSaborIA(
+        llm_client=cliente_llm,
+        predictor_fn=_predecir_con_saboria,
+        logger=registro_trazas_agente,
+        max_llamadas=config.max_llamadas_herramientas,
+    )
+
+
+class SolicitudAgente(BaseModel):
+    solicitud: str = Field(min_length=1, max_length=MAX_LONGITUD_SOLICITUD)
+    simular_fallo_prediccion: bool = False
+
+
+@app.post("/agent/audit")
+async def ejecutar_agente_auditor(entrada: SolicitudAgente):
+    solicitud = entrada.solicitud.strip()
+    if not solicitud:
+        raise HTTPException(
+            status_code=400,
+            detail="La solicitud para el agente no puede estar vacía.",
+        )
+
+    agente = _crear_agente_auditor()
+    try:
+        return await agente.ejecutar(
+            solicitud=solicitud,
+            simular_fallo_prediccion=entrada.simular_fallo_prediccion,
+        )
+    except ErrorClienteLLM as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/agent/logs")
+def obtener_logs_agente(limite: int = Query(default=15, ge=1, le=50)):
+    return {
+        "total": len(registro_trazas_agente.leer_recientes(limite=limite)),
+        "trazas": registro_trazas_agente.leer_recientes(limite=limite),
+    }
+
+
 @app.post("/preprocess")
 def preprocesar_texto(resena: ResenaEntrada):
     texto = resena.texto.strip()
@@ -371,4 +458,84 @@ def predecir_lote_logistico(lote: LoteResenas):
         })
 
     return resultados
+
+
+registro_trazas_agente = RegistroTrazasAgente()
+
+
+def _predecir_con_saboria(textos: list[str]) -> list[dict]:
+    """Ejecuta el clasificador real de Regresión Logística de SaborIA para el agente."""
+    if modelo_logistico is None:
+        raise RuntimeError("El modelo de regresión logística no está disponible.")
+
+    predicciones = modelo_logistico.predecir(textos)
+    probabilidades_lista = modelo_logistico.predecir_probabilidades(textos)
+    resultados = []
+
+    for texto, prediccion, probabilidades_originales in zip(
+        textos, predicciones, probabilidades_lista
+    ):
+        sentimiento = str(prediccion)
+        probabilidades = {
+            str(clase): float(valor)
+            for clase, valor in probabilidades_originales.items()
+        }
+        resultados.append(
+            {
+                "texto": texto,
+                "modelo": "regresion_logistica",
+                "sentimiento_predicho": sentimiento,
+                "confianza": probabilidades[sentimiento],
+                "probabilidades": probabilidades,
+            }
+        )
+    return resultados
+
+
+def _crear_agente_auditor() -> AgenteAuditorSaborIA:
+    """Construye una instancia del Agente Auditor con la configuración vigente."""
+    config = obtener_config_agente()
+    cliente_llm = ClienteGemini(
+        api_key=config.api_key,
+        modelo=config.modelo,
+        timeout_segundos=config.timeout_segundos,
+    )
+    return AgenteAuditorSaborIA(
+        llm_client=cliente_llm,
+        predictor_fn=_predecir_con_saboria,
+        logger=registro_trazas_agente,
+        max_llamadas=config.max_llamadas_herramientas,
+    )
+
+
+class SolicitudAgente(BaseModel):
+    solicitud: str = Field(min_length=1, max_length=MAX_LONGITUD_SOLICITUD)
+    simular_fallo_prediccion: bool = False
+
+
+@app.post("/agent/audit")
+async def ejecutar_agente_auditor(entrada: SolicitudAgente):
+    solicitud = entrada.solicitud.strip()
+    if not solicitud:
+        raise HTTPException(
+            status_code=400,
+            detail="La solicitud para el agente no puede estar vacía.",
+        )
+
+    agente = _crear_agente_auditor()
+    try:
+        return await agente.ejecutar(
+            solicitud=solicitud,
+            simular_fallo_prediccion=entrada.simular_fallo_prediccion,
+        )
+    except ErrorClienteLLM as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/agent/logs")
+def obtener_logs_agente(limite: int = Query(default=15, ge=1, le=50)):
+    return {
+        "total": len(registro_trazas_agente.leer_recientes(limite=limite)),
+        "trazas": registro_trazas_agente.leer_recientes(limite=limite),
+    }
 
