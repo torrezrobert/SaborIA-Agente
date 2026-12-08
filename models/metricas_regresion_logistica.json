@@ -89,6 +89,71 @@
     "mejora_accuracy_porcentual": 16.44,
     "mejora_f1_porcentual": 32.59
   },
+  "comparativa_modelos": {
+    "modelo_produccion": "regresion_logistica",
+    "dummy_baseline": {
+      "nombre": "Baseline Dummy (Most Frequent)",
+      "accuracy": 0.5342,
+      "f1_macro": 0.2321,
+      "f1_weighted": 0.3721,
+      "aciertos_neutrales": 0,
+      "total_neutrales": 26
+    },
+    "regresion_logistica": {
+      "nombre": "Regresión Logística (TF-IDF)",
+      "accuracy": 0.6986,
+      "precision_macro": 0.6423,
+      "recall_macro": 0.6374,
+      "f1_macro": 0.6388,
+      "f1_weighted": 0.698,
+      "matriz_confusion": [
+        [
+          27,
+          6,
+          9
+        ],
+        [
+          9,
+          12,
+          5
+        ],
+        [
+          10,
+          5,
+          63
+        ]
+      ],
+      "aciertos_neutrales": 12,
+      "total_neutrales": 26
+    },
+    "naive_bayes": {
+      "nombre": "Naive Bayes Multinomial",
+      "accuracy": 0.6986,
+      "precision_macro": 0.588,
+      "recall_macro": 0.5824,
+      "f1_macro": 0.5829,
+      "f1_weighted": 0.6849,
+      "matriz_confusion": [
+        [
+          26,
+          10,
+          6
+        ],
+        [
+          10,
+          6,
+          10
+        ],
+        [
+          4,
+          4,
+          70
+        ]
+      ],
+      "aciertos_neutrales": 6,
+      "total_neutrales": 26
+    }
+  },
   "clases": [
     "negativo",
     "neutral",

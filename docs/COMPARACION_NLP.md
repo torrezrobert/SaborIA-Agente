@@ -274,29 +274,39 @@ Por esta razón, SaborIA también implementa un módulo de eliminación de stop 
 
 La integración de las técnicas deberá considerar el orden del preprocesamiento y sus posibles efectos sobre el significado de las reseñas.
 
-## 11. Aplicación dentro de SaborIA
+## 11. Evaluación experimental de métricas: Stemming vs. Lematización
 
-Las funciones implementadas permiten procesar textos mediante stemming o lematización.
+Para cumplir con la comparación cuantitativa del efecto de ambas técnicas sobre el rendimiento de los modelos supervisados, se evaluaron **Naive Bayes Multinomial** (`ngram_range=(1,2)`, `alpha=0.1`, `fit_prior=False`) y **Regresión Logística** (`C=1.0`, `class_weight='balanced'`, `max_features=1500`, `ngram_range=(1,1)`) sobre la misma partición estratificada **80/20** (`random_state=42`, 584 entrenamiento / 146 prueba) variando únicamente el preprocesamiento con `PipelineNLP(conservar_negaciones=True)`:
 
-Estas funciones podrán utilizarse posteriormente en experimentos de clasificación supervisada, junto con técnicas de vectorización como TF-IDF.
+| Configuración NLP | Modelo | Exactitud (Accuracy) | F1-Score Macro | F1-Score Ponderado |
+|---|---|---:|---:|---:|
+| `PipelineNLP` (`ninguno`, con filtrado de stopwords) | Regresión Logística | 66,44 % | 56,71 % | 65,58 % |
+| `PipelineNLP` (`stemming` — Snowball Español) | Regresión Logística | 71,23 % | 63,49 % | 70,64 % |
+| `PipelineNLP` (`lematizacion` — spaCy `es_core_news_sm`) | Regresión Logística | 69,86 % | 61,70 % | 69,36 % |
+| **`Normalización + Tokenización` (producción, sin eliminar stopwords)** | **Regresión Logística** | **69,86 %** | **63,88 %** | **69,80 %** |
+| `PipelineNLP` (`ninguno`, con filtrado de stopwords) | Naive Bayes | 69,86 % | 62,31 % | 70,07 % |
+| `PipelineNLP` (`stemming` — Snowball Español) | Naive Bayes | 69,18 % | 59,82 % | 69,10 % |
+| `PipelineNLP` (`lematizacion` — spaCy `es_core_news_sm`) | Naive Bayes | 70,55 % | 62,58 % | 70,11 % |
 
-En las siguientes etapas se entrenarán y evaluarán modelos Naive Bayes y regresión logística.
+### Interpretación y elección para el sistema
 
-La comparación del rendimiento permitirá determinar qué configuración de preprocesamiento resulta más adecuada para el dataset utilizado.
+1. En **Regresión Logística**, el uso de `stemming` logra la mayor exactitud puntual (71,23 %), pero la variante de producción basada en `normalizer` + `tokenizer` + `TfidfVectorizer` (`sublinear_tf=True`, `min_df=2`, `max_df=0.95`) alcanza el mejor **F1-Score Macro (63,88 %)** y la mejor detección de reseñas neutrales (**12 de 26**), además de mantener la inferencia por debajo de **2 ms** sin cargar modelos pesados de spaCy durante cada predicción.
+2. En **Naive Bayes**, la **lematización** supera al stemming (70,55 % vs. 69,18 % de exactitud y 62,58 % vs. 59,82 % en F1 Macro) al evitar la colisión excesiva de raíces.
+3. Por esta razón, el visualizador interactivo `/preprocess` (`PipelineNLP`) utiliza **lematización** por defecto por su claridad lingüística para el usuario final (con soporte configurable para `metodo_reduccion="stemming"`), mientras que el clasificador serializado `models/regresion_logistica.joblib` conserva la configuración de mayor F1 Macro en el test aislado.
 
-## 12. Conclusiones
+## 12. Aplicación dentro de SaborIA
 
-La implementación permitió comprobar que el stemming y la lematización son técnicas diferentes para reducir las variaciones de las palabras en español.
+Las funciones implementadas permiten procesar textos mediante stemming o lematización de forma modular (`src/nlp/pipeline.py`), integrándose tanto en el endpoint `/preprocess` de FastAPI como en los experimentos reproducibles del proyecto.
 
-El stemming genera raíces aproximadas, mientras que la lematización produce resultados generalmente más interpretables.
+## 13. Conclusiones
 
-Las pruebas también evidenciaron que el modelo lingüístico de spaCy puede cometer errores al determinar algunos lemas.
+La evaluación experimental permitió contrastar stemming y lematización tanto a nivel cualitativo (tokens resultantes) como cuantitativo (métricas sobre el conjunto de prueba):
 
-Por lo tanto, no es posible afirmar únicamente con estas pruebas que una técnica produzca mejores resultados de clasificación que la otra.
+- El stemming genera raíces aproximadas y rápidas, favoreciendo la compactación del vocabulario en modelos lineales cuando se filtran stopwords.
+- La lematización con spaCy produce lemas interpretables y obtiene mejor desempeño en Naive Bayes, aunque puede introducir lemas imprecisos en algunos términos y requiere mayor tiempo de cómputo.
+- Al evaluar el sistema completo, la combinación **Normalización + Tokenización culinaria + TF-IDF + Regresión Logística (`class_weight='balanced'`)** ofreció el mejor equilibrio entre clases (F1 Macro 63,88 %) y latencia de producción, mientras que `PipelineNLP` conserva la lematización para inspección lingüística y pruebas en vivo.
 
-**Se concluye que ambas técnicas deben evaluarse experimentalmente durante el entrenamiento de los modelos de Machine Learning**, utilizando métricas como accuracy, precisión, recall y F1-score.
-
-## 13. Referencias
+## 14. Referencias
 
 - NLTK. Documentación oficial: https://www.nltk.org/
 - spaCy. Documentación oficial: https://spacy.io/

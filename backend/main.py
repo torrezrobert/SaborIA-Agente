@@ -21,7 +21,9 @@ app.add_middleware(
         "http://127.0.0.1:5500",
         "http://localhost:8000",
         "http://127.0.0.1:8000",
+        "null",
     ],
+    allow_origin_regex=r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
@@ -55,9 +57,13 @@ if RUTA_MODELO.exists():
     modelo = joblib.load(RUTA_MODELO)
 
 
+MAX_LONGITUD_RESENA = 2000
+MAX_RESENAS_LOTE = 100
+
+
 # Datos que recibirá la API
 class ResenaEntrada(BaseModel):
-    texto: str = Field(min_length=1)
+    texto: str = Field(min_length=1, max_length=MAX_LONGITUD_RESENA)
 
 
 # Endpoint de bienvenida
@@ -101,6 +107,7 @@ def comprobar_estado():
         "estado": "operativo",
         "servicio": "SaborIA REST API",
         "modelo_cargado": modelo is not None,
+        "modelo_logistico_cargado": modelo_logistico is not None,
         "clases": (
             [str(clase) for clase in modelo.classes_]
             if modelo is not None
@@ -145,7 +152,7 @@ def predecir_para_frontend(resena: ResenaEntrada):
     }
 
 class LoteResenas(BaseModel):
-    textos: list[str]
+    textos: list[str] = Field(min_length=1, max_length=MAX_RESENAS_LOTE)
 
 
 @app.post("/predict/batch")
@@ -156,7 +163,14 @@ def predecir_lote(lote: LoteResenas):
             detail="El modelo Naive Bayes no está disponible."
         )
 
-    textos = [texto.strip() for texto in lote.textos if texto.strip()]
+    for texto in lote.textos:
+        if isinstance(texto, str) and len(texto) > MAX_LONGITUD_RESENA:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cada reseña debe tener como máximo {MAX_LONGITUD_RESENA} caracteres.",
+            )
+
+    textos = [texto.strip() for texto in lote.textos if isinstance(texto, str) and texto.strip()]
 
     if not textos:
         raise HTTPException(
@@ -313,6 +327,13 @@ def predecir_lote_logistico(lote: LoteResenas):
             status_code=503,
             detail="El modelo de regresión logística no está disponible."
         )
+
+    for texto in lote.textos:
+        if isinstance(texto, str) and len(texto) > MAX_LONGITUD_RESENA:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cada reseña debe tener como máximo {MAX_LONGITUD_RESENA} caracteres.",
+            )
 
     textos = [
         texto.strip()

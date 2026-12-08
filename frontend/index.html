@@ -24,43 +24,37 @@
     <div class="header-laser-beam"></div>
     <div class="header-container">
       
-      <!-- Fila Superior: Marca + Animación Pura en Loop del Emblema de SaborIA -->
+      <!-- Fila Superior: Marca + Estado de API -->
       <div class="header-top-row">
         <div class="brand">
-          <div class="brand-icon">🍽️</div>
           <div>
             <h1 class="brand-title">Sabor<span>IA</span></h1>
             <p class="brand-subtitle">Análisis Inteligente de Reseñas Gastronómicas</p>
           </div>
         </div>
 
-        <!-- Animación Continua en Loop (Sin botones, 100% visual) -->
-        <div class="header-loop-banner">
-          <canvas id="header-loop-canvas" width="260" height="56"></canvas>
-        </div>
-      </div>
-
-      <!-- Fila Inferior: Pestañas de Navegación + Estado de API -->
-      <div class="header-nav-row">
-        <nav class="nav-tabs" role="tablist">
-          <button class="nav-tab active" data-tab="tab-analizador" id="tab-btn-analizador" role="tab">
-            <span class="tab-icon">🎯</span> Analizador en Vivo
-          </button>
-          <button class="nav-tab" data-tab="tab-pipeline" id="tab-btn-pipeline" role="tab">
-            <span class="tab-icon">🔬</span> Pipeline NLP Paso a Paso
-          </button>
-          <button class="nav-tab" data-tab="tab-metricas" id="tab-btn-metricas" role="tab">
-            <span class="tab-icon">📊</span> Métricas & Comparativa
-          </button>
-          <button class="nav-tab" data-tab="tab-errores" id="tab-btn-errores" role="tab">
-            <span class="tab-icon">🔍</span> Casos de Estudio & Errores
-          </button>
-        </nav>
-
         <div class="api-status-badge" id="api-status-badge">
           <span class="status-dot pulsing"></span>
           <span id="api-status-text">Conectando API...</span>
         </div>
+      </div>
+
+      <!-- Fila Inferior: Pestañas de Navegación -->
+      <div class="header-nav-row">
+        <nav class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-tab="tab-analizador" id="tab-btn-analizador" role="tab">
+            Analizador en Vivo
+          </button>
+          <button class="nav-tab" data-tab="tab-pipeline" id="tab-btn-pipeline" role="tab">
+            Pipeline NLP Paso a Paso
+          </button>
+          <button class="nav-tab" data-tab="tab-metricas" id="tab-btn-metricas" role="tab">
+            Métricas y Comparativa
+          </button>
+          <button class="nav-tab" data-tab="tab-errores" id="tab-btn-errores" role="tab">
+            Casos de Estudio y Errores
+          </button>
+        </nav>
       </div>
 
     </div>
@@ -83,17 +77,17 @@
         <!-- Panel Izquierdo: Entrada de Reseña -->
         <div class="card glass-card">
           <div class="card-header">
-            <h3>📝 Reseña a Evaluar</h3>
+            <h3>Reseña a Evaluar</h3>
             <span class="char-counter" id="char-counter">0 caracteres</span>
           </div>
 
           <div class="preset-buttons-container">
             <span class="preset-label">Probar ejemplo rápido:</span>
             <div class="preset-buttons">
-              <button type="button" class="btn-preset" data-text="¡La cena estuvo exquisita, los vinos insuperables y el servicio de diez! 😋🍷">⭐ Positiva</button>
-              <button type="button" class="btn-preset" data-text="El lugar es bonito y tranquilo, pero la comida no destacó en nada, precios regulares.">⚖️ Neutral</button>
-              <button type="button" class="btn-preset" data-text="Pésimo servicio, esperamos hora y media por los platos y llegaron totalmente fríos. 😡">❌ Negativa</button>
-              <button type="button" class="btn-preset" data-text="La comida no estuvo mala, pero tampoco es una experiencia que volvería a repetir.">🧠 Negación Compleja</button>
+              <button type="button" class="btn-preset" data-text="¡La cena estuvo exquisita, los vinos insuperables y el servicio de diez!">Positiva</button>
+              <button type="button" class="btn-preset" data-text="El lugar es bonito y tranquilo, pero la comida no destacó en nada, precios regulares.">Neutral</button>
+              <button type="button" class="btn-preset" data-text="Pésimo servicio, esperamos hora y media por los platos y llegaron totalmente fríos.">Negativa</button>
+              <button type="button" class="btn-preset" data-text="La comida no estuvo mala, pero tampoco es una experiencia que volvería a repetir.">Negación Compleja</button>
             </div>
           </div>
 
@@ -101,17 +95,17 @@
 
           <div class="card-actions">
             <button id="btn-predecir" class="btn-primary">
-              <span class="btn-icon">⚡</span> Analizar Sentimiento
+              Analizar Sentimiento
             </button>
             <button id="btn-limpiar" class="btn-secondary">
-              <span>🧹</span> Limpiar
+              Limpiar
             </button>
           </div>
 
           <!-- Inferencia Masiva (Lotes) -->
           <div class="batch-section">
             <div class="batch-header" id="batch-toggle">
-              <span>📁 Carga y Análisis Masivo (Lotes CSV o Múltiples Reseñas)</span>
+              <span>Carga y Análisis Masivo (Lotes CSV o Múltiples Reseñas)</span>
               <span class="toggle-icon">▼</span>
             </div>
             <div id="batch-content" class="batch-content collapsed">
@@ -120,10 +114,10 @@
               <div class="batch-actions">
                 <input type="file" id="batch-file-input" accept=".txt,.csv" style="display:none;">
                 <button type="button" id="btn-upload-file" class="btn-secondary">
-                  <span>📂</span> Cargar Archivo
+                  Cargar Archivo
                 </button>
                 <button type="button" id="btn-batch-predict" class="btn-primary">
-                  <span>🚀</span> Analizar Lote
+                  Analizar Lote
                 </button>
               </div>
             </div>
@@ -133,19 +127,18 @@
         <!-- Panel Derecho: Resultado de Inferencia -->
         <div class="card glass-card result-card">
           <div class="card-header">
-            <h3>🎯 Diagnóstico del Modelo</h3>
+            <h3>Diagnóstico del Modelo</h3>
             <span class="model-badge">Regresión Logística + TF-IDF</span>
           </div>
 
           <div id="result-placeholder" class="result-placeholder">
-            <div class="placeholder-icon">🔮</div>
+            <div class="placeholder-title">Sin análisis activo</div>
             <p>Escribe una reseña y presiona <strong>"Analizar Sentimiento"</strong> para observar el veredicto probabilístico del modelo.</p>
           </div>
 
           <div id="result-display" class="result-display hidden">
             <div class="sentiment-badge-container">
               <div id="sentiment-badge" class="sentiment-badge">
-                <span id="sentiment-icon" class="sentiment-icon">😊</span>
                 <span id="sentiment-name" class="sentiment-name">POSITIVO</span>
               </div>
               <div class="confidence-container">
@@ -192,7 +185,7 @@
             <div class="quick-step-preview">
               <p>¿Quieres ver cómo el texto fue limpiado y transformado?</p>
               <button id="btn-ver-en-pipeline" class="btn-text">
-                Ver transformación en el Visualizador NLP ➔
+                Ver transformación en el Visualizador NLP
               </button>
             </div>
           </div>
@@ -202,7 +195,7 @@
       <!-- Tabla de Resultados Masivos (si se ejecuta lote) -->
       <div id="batch-results-container" class="card glass-card batch-results-container hidden">
         <div class="card-header">
-          <h3>📊 Resultados del Análisis por Lote</h3>
+          <h3>Resultados del Análisis por Lote</h3>
           <span id="batch-count-badge" class="badge">0 reseñas</span>
         </div>
         <div class="table-responsive">
@@ -236,9 +229,9 @@
 
       <div class="pipeline-runner-box card glass-card">
         <div class="pipeline-input-row">
-          <input type="text" id="pipeline-text-input" class="custom-input" placeholder="Ingresa una oración o reseña (ej: '¡¡¡No nos gustó nada la comida, pésima atención!!! 😡')">
+          <input type="text" id="pipeline-text-input" class="custom-input" placeholder="Ingresa una oración o reseña (ej: 'No nos gustó nada la comida, pésima atención')">
           <button id="btn-ejecutar-pipeline" class="btn-primary">
-            <span>🔬</span> Inspeccionar NLP
+            Inspeccionar NLP
           </button>
         </div>
       </div>
@@ -249,7 +242,6 @@
         <div class="pipeline-step-card glass-card">
           <div class="step-badge">Fase 1</div>
           <div class="step-header">
-            <div class="step-title-icon">🔤</div>
             <div>
               <h3>Normalización Textual</h3>
               <p class="step-subtitle">Minúsculas, sustitución semántica de emojis, normalización de signos</p>
@@ -267,7 +259,6 @@
         <div class="pipeline-step-card glass-card">
           <div class="step-badge">Fase 2</div>
           <div class="step-header">
-            <div class="step-title-icon">✂️</div>
             <div>
               <h3>Tokenización Lingüística</h3>
               <p class="step-subtitle">Segmentación de palabras, contracciones y modismos gastronómicos</p>
@@ -285,7 +276,6 @@
         <div class="pipeline-step-card glass-card">
           <div class="step-badge">Fase 3</div>
           <div class="step-header">
-            <div class="step-title-icon">🛡️</div>
             <div>
               <h3>Filtrado de Stop Words (Conservando Negaciones)</h3>
               <p class="step-subtitle">Eliminación de conectores vacíos sin perder <em>no, ni, nunca, sin, tampoco</em></p>
@@ -303,7 +293,6 @@
         <div class="pipeline-step-card glass-card">
           <div class="step-badge">Fase 4</div>
           <div class="step-header">
-            <div class="step-title-icon">🌱</div>
             <div>
               <h3>Lematización con spaCy</h3>
               <p class="step-subtitle">Reducción a la forma canónica o lema en español</p>
@@ -321,7 +310,6 @@
         <div class="pipeline-step-card glass-card highlight-step">
           <div class="step-badge highlight-badge">Fase 5</div>
           <div class="step-header">
-            <div class="step-title-icon">📐</div>
             <div>
               <h3>Representación Vectorial TF-IDF</h3>
               <p class="step-subtitle">Vector numérico de salida listo para el modelo predictivo</p>
@@ -351,7 +339,6 @@
       <!-- Tarjetas KPI Principales -->
       <div class="kpi-grid">
         <div class="kpi-card glass-card">
-          <div class="kpi-icon">🎯</div>
           <div class="kpi-body">
             <span class="kpi-label">Exactitud (Accuracy)</span>
             <span class="kpi-value" id="kpi-accuracy">69.86%</span>
@@ -360,7 +347,6 @@
         </div>
 
         <div class="kpi-card glass-card">
-          <div class="kpi-icon">⚖️</div>
           <div class="kpi-body">
             <span class="kpi-label">F1-Score Ponderado</span>
             <span class="kpi-value" id="kpi-f1">69.80%</span>
@@ -369,7 +355,6 @@
         </div>
 
         <div class="kpi-card glass-card">
-          <div class="kpi-icon">🔍</div>
           <div class="kpi-body">
             <span class="kpi-label">Precisión Ponderada</span>
             <span class="kpi-value" id="kpi-precision">69.89%</span>
@@ -378,7 +363,6 @@
         </div>
 
         <div class="kpi-card glass-card">
-          <div class="kpi-icon">📡</div>
           <div class="kpi-body">
             <span class="kpi-label">Recall Ponderado</span>
             <span class="kpi-value" id="kpi-recall">69.86%</span>
@@ -392,7 +376,7 @@
         <!-- Matriz de Confusión -->
         <div class="card glass-card">
           <div class="card-header">
-            <h3>🔲 Matriz de Confusión (Test Set)</h3>
+            <h3>Matriz de Confusión (Test Set)</h3>
             <span class="tag-info">146 muestras evaluadas</span>
           </div>
           <p class="section-desc">Eje vertical: Sentimiento Real | Eje horizontal: Sentimiento Predicho</p>
@@ -434,7 +418,7 @@
         <!-- Comparativa con Línea Base (Baseline) -->
         <div class="card glass-card">
           <div class="card-header">
-            <h3>📈 Comparativa vs. Baseline Dummy</h3>
+            <h3>Comparativa vs. Baseline Dummy</h3>
             <span class="tag-info">Estrategia: Most Frequent</span>
           </div>
           <p class="section-desc">Demostración formal del valor aportado por el pipeline frente a una regla trivial.</p>
@@ -465,7 +449,7 @@
 
           <!-- Hiperparámetros Óptimos -->
           <div class="hyperparams-box">
-            <h4>⚙️ Hiperparámetros Seleccionados por GridSearchCV:</h4>
+            <h4>Hiperparámetros Seleccionados por GridSearchCV</h4>
             <ul class="params-list">
               <li><strong>Regularización (C):</strong> <code>1.0</code></li>
               <li><strong>Pesos de clase (class_weight):</strong> <code>balanced</code> (corrige el desbalance)</li>
@@ -474,6 +458,55 @@
               <li><strong>Validación Cruzada:</strong> <code>StratifiedKFold (5 Folds)</code></li>
             </ul>
           </div>
+        </div>
+      </div>
+
+      <!-- Comparativa entre los 2 Modelos Entrenados + Baseline -->
+      <div class="card glass-card model-comparison-card">
+        <div class="card-header">
+          <h3>Comparativa de Modelos Entrenados (Regresión Logística vs. Naive Bayes)</h3>
+          <span class="tag-info">Producción: Regresión Logística</span>
+        </div>
+        <p class="section-desc">Evaluación comparativa sobre el mismo conjunto de prueba aislado (146 reseñas, partición estratificada 80/20 con semilla 42). Se priorizó F1-Score Macro y detección de la clase neutral.</p>
+        <div class="table-responsive">
+          <table class="custom-table" id="models-comparison-table">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Exactitud (Accuracy)</th>
+                <th>F1-Score Macro</th>
+                <th>F1-Score Ponderado</th>
+                <th>Aciertos Neutral (de 26)</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="models-comparison-body">
+              <tr>
+                <td>Baseline Dummy (Most Frequent)</td>
+                <td>53.42%</td>
+                <td>23.21%</td>
+                <td>37.21%</td>
+                <td>0 / 26</td>
+                <td><span class="badge badge-neu">Línea Base</span></td>
+              </tr>
+              <tr>
+                <td>Naive Bayes Multinomial</td>
+                <td>69.86%</td>
+                <td>58.29%</td>
+                <td>68.49%</td>
+                <td>6 / 26</td>
+                <td><span class="badge badge-neu">Alternativo</span></td>
+              </tr>
+              <tr class="row-selected">
+                <td><strong>Regresión Logística (TF-IDF)</strong></td>
+                <td><strong>69.86%</strong></td>
+                <td><strong>63.88%</strong></td>
+                <td><strong>69.80%</strong></td>
+                <td><strong>12 / 26</strong></td>
+                <td><span class="badge badge-pos">Producción</span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -490,7 +523,7 @@
 
       <div class="card glass-card">
         <div class="card-header">
-          <h3>🧐 Casos Reales del Conjunto de Prueba donde el Modelo Falló</h3>
+          <h3>Casos Reales del Conjunto de Prueba donde el Modelo Falló</h3>
           <span class="tag-warning">Material de Apoyo para Preguntas del Docente</span>
         </div>
 

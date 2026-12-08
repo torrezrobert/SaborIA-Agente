@@ -4,9 +4,11 @@
 
 HorecaReviews-ES.
 
-## 2. Fuente de los datos
+## 2. Fuente, licencia y fecha de obtención
 
-Hugging Face: https://huggingface.co/datasets/mrcsgh/horeca-spanish-reviews
+- **Origen:** Hugging Face — https://huggingface.co/datasets/mrcsgh/horeca-spanish-reviews
+- **Licencia:** MIT License (`mit`)
+- **Fecha de obtención:** 28 de octubre de 2026
 
 ## 3. Descripción
 
@@ -16,8 +18,8 @@ Para el proyecto SaborIA se seleccionaron únicamente los registros correspondie
 
 ## 4. Cantidad de registros
 
-- Registros originales: 5.717.
-- Reseñas seleccionadas de restaurantes: 730.
+- Registros originales (`HorecaReviews-ES` completo): 5.717.
+- Reseñas seleccionadas tras filtrar estrictamente `negocio == "restaurante"`: **730** *(nota: la guía del proyecto sugiere 1.000 registros de referencia; el subconjunto estricto de restaurantes del corpus limpio consta de 730 reseñas completas sin nulos ni duplicados)*.
 - Idioma: español.
 - Categorías de sentimiento: positivo, negativo y neutral.
 

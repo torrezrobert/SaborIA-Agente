@@ -3,7 +3,7 @@
 ![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-1.0.0-009688)
 ![Scikit--Learn](https://img.shields.io/badge/Scikit--Learn-1.3%2B-orange)
-![Tests](https://img.shields.io/badge/Tests-34%20Passing-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-45%20Passing-brightgreen)
 ![Status](https://img.shields.io/badge/Status-Entrega%20Final-success)
 
 > **Materia:** Tópicos y Programación Avanzada  
@@ -24,7 +24,7 @@
   - **Regresión Logística:** Optimizado con validación cruzada estratificada de 5 pliegues (`StratifiedKFold`) y `GridSearchCV`.
 - **API REST Robusta con FastAPI:** Endpoints de inferencia individual, predicción por lotes (batch), inspección paso a paso del pipeline NLP y métricas.
 - **Frontend Interactivo Glassmorphism:** Cuatro pestañas con analizador en tiempo real, visualizador dinámico de NLP, dashboard de métricas con matriz de confusión y análisis cualitativo de fallos.
-- **Calidad de Código y Reproducibilidad:** Batería de **34 pruebas automatizadas** con `pytest` y serialización de modelos con `joblib`.
+- **Calidad de Código y Reproducibilidad:** Batería de **45 pruebas automatizadas** con `pytest` y serialización de modelos con `joblib`.
 
 ---
 
@@ -108,7 +108,7 @@ Para validar que todos los módulos (NLP, modelos y endpoints de la API) se encu
 python -m pytest
 ```
 
-> **Resultado:** 34 pruebas aprobadas exitosamente (`34 passed`).
+> **Resultado:** 45 pruebas aprobadas exitosamente (`45 passed`).
 
 ---
 
@@ -171,9 +171,10 @@ Evaluación realizada sobre el conjunto de prueba aislado (146 muestras reales):
 
 | Métrica | Baseline Dummy (Most Frequent) | Naive Bayes | Regresión Logística (SaborIA) | Mejora sobre Baseline |
 | :--- | :---: | :---: | :---: | :---: |
-| **Exactitud (Accuracy)** | 53.42% | 67.12% | **69.86%** | **+16.44%** |
-| **F1-Score Ponderado** | 37.21% | 66.85% | **69.80%** | **+32.59%** |
-| **F1-Score Macro** | 23.21% | 61.40% | **63.88%** | **+40.67%** |
+| **Exactitud (Accuracy)** | 53.42% | 69.86% | **69.86%** | **+16.44%** |
+| **F1-Score Ponderado** | 37.21% | 68.49% | **69.80%** | **+32.59%** |
+| **F1-Score Macro** | 23.21% | 58.29% | **63.88%** | **+40.67%** |
+| **Aciertos Neutral (de 26)** | 0 / 26 | 6 / 26 | **12 / 26** | **Mejor balance de clases** |
 | **Tiempo de Inferencia** | <1 ms | <2 ms | <2 ms | Óptimo para producción |
 
 *Documentación extendida de comparativa en [docs/COMPARACION_MODELOS.md](docs/COMPARACION_MODELOS.md).*
@@ -194,8 +195,8 @@ SaborIA/
 │   ├── COMPARACION_MODELOS.md      # Comparativa técnica entre modelos
 │   ├── COMPARACION_NLP.md          # Comparativa Stemming vs Lematización
 │   ├── DATASET.md                  # Documentación del dataset gastronómico
-│   ├── guion_defensa_roberto.md    # Guion de defensa y diapositivas
-│   └── enunciado_proyecto.md       # Rúbrica oficial de evaluación
+│   ├── informe_tecnico.md          # Informe técnico consolidado de ingeniería
+│   └── SaborIA_Mejorado.pptx       # Diapositivas de presentación del proyecto
 ├── frontend/
 │   ├── index.html                  # Interfaz web principal
 │   ├── styles.css                  # Estilos modernos y glassmorphism
@@ -206,7 +207,8 @@ SaborIA/
 │   ├── metricas_regresion_logistica.json
 │   └── analisis_errores.json
 ├── notebooks/
-│   └── 01_analisis_exploratorio.ipynb # EDA documentado
+│   ├── 01_analisis_exploratorio.ipynb # EDA documentado y frecuencias léxicas
+│   └── 02_experimentos_nlp_ml.ipynb   # Experimentos NLP, n-gramas y modelos ML
 ├── src/
 │   ├── models/
 │   │   ├── logistic_regression.py  # Clasificador y optimización GridSearchCV
@@ -237,4 +239,4 @@ SaborIA/
 
 Para consultar el registro de commits, responsabilidades por etapa y trazabilidad de Git según la rúbrica de evaluación individual (60 pts):
 - Consulta **[CONTRIBUCIONES.md](CONTRIBUCIONES.md)**.
-- Consulta el material de preparación para la defensa individual en **[docs/guion_defensa_roberto.md](docs/guion_defensa_roberto.md)**.
+- Consulta el informe técnico consolidado en **[docs/informe_tecnico.md](docs/informe_tecnico.md)**.

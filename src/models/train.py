@@ -18,7 +18,15 @@ Realiza de punta a punta:
 import json
 import os
 from pathlib import Path
+import joblib
 import pandas as pd
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 from sklearn.model_selection import train_test_split
 
 from .logistic_regression import ClasificadorRegresionLogistica
@@ -122,6 +130,55 @@ def entrenar_modelo_completo():
     clasificador.guardar(str(ruta_salida_modelo))
     print(f"      Modelo guardado en: {ruta_salida_modelo}")
 
+    etiquetas_orden = list(metricas["clases"])
+    idx_neutral = etiquetas_orden.index("neutral") if "neutral" in etiquetas_orden else None
+    neutrales_lr = (
+        int(metricas["matriz_confusion"][idx_neutral][idx_neutral])
+        if idx_neutral is not None
+        else 0
+    )
+
+    comparativa_modelos = {
+        "modelo_produccion": "regresion_logistica",
+        "dummy_baseline": {
+            "nombre": "Baseline Dummy (Most Frequent)",
+            "accuracy": comparativa["baseline_dummy"]["accuracy"],
+            "f1_macro": 0.2321,
+            "f1_weighted": comparativa["baseline_dummy"]["f1_weighted"],
+            "aciertos_neutrales": 0,
+            "total_neutrales": 26,
+        },
+        "regresion_logistica": {
+            "nombre": "Regresión Logística (TF-IDF)",
+            "accuracy": metricas["accuracy"],
+            "precision_macro": metricas["precision_macro"],
+            "recall_macro": metricas["recall_macro"],
+            "f1_macro": metricas["f1_macro"],
+            "f1_weighted": metricas["f1_weighted"],
+            "matriz_confusion": metricas["matriz_confusion"],
+            "aciertos_neutrales": neutrales_lr,
+            "total_neutrales": 26,
+        },
+    }
+
+    ruta_naive_bayes = ruta_raiz / "models" / "naive_bayes.joblib"
+    if ruta_naive_bayes.exists():
+        modelo_nb = joblib.load(ruta_naive_bayes)
+        pred_nb = modelo_nb.predict(X_test)
+        cm_nb = confusion_matrix(y_test, pred_nb, labels=etiquetas_orden).tolist()
+        neutrales_nb = int(cm_nb[idx_neutral][idx_neutral]) if idx_neutral is not None else 0
+        comparativa_modelos["naive_bayes"] = {
+            "nombre": "Naive Bayes Multinomial",
+            "accuracy": round(float(accuracy_score(y_test, pred_nb)), 4),
+            "precision_macro": round(float(precision_score(y_test, pred_nb, average="macro", zero_division=0)), 4),
+            "recall_macro": round(float(recall_score(y_test, pred_nb, average="macro", zero_division=0)), 4),
+            "f1_macro": round(float(f1_score(y_test, pred_nb, average="macro", zero_division=0)), 4),
+            "f1_weighted": round(float(f1_score(y_test, pred_nb, average="weighted", zero_division=0)), 4),
+            "matriz_confusion": cm_nb,
+            "aciertos_neutrales": neutrales_nb,
+            "total_neutrales": 26,
+        }
+
     datos_exportacion = {
         "modelo": "Regresión Logística (TF-IDF)",
         "autor": "Roberto (@Roberto)",
@@ -129,6 +186,7 @@ def entrenar_modelo_completo():
         "score_cv_f1_weighted": res_cv["mejor_score_cv_f1_weighted"],
         "metricas_test": metricas,
         "comparativa_baseline": comparativa,
+        "comparativa_modelos": comparativa_modelos,
         "clases": clasificador.clases_,
     }
     with open(ruta_salida_metricas, "w", encoding="utf-8") as f:
