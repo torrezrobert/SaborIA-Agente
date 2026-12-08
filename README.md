@@ -23,7 +23,7 @@
   - **Naive Bayes Multinomial:** Modelo probabilístico de alta velocidad.
   - **Regresión Logística:** Optimizado con validación cruzada estratificada de 5 pliegues (`StratifiedKFold`) y `GridSearchCV`.
 - **API REST Robusta con FastAPI:** Endpoints de inferencia individual, predicción por lotes (batch), inspección paso a paso del pipeline NLP y métricas.
-- **Frontend Interactivo Glassmorphism:** Cuatro pestañas con analizador en tiempo real, visualizador dinámico de NLP, dashboard de métricas con matriz de confusión y análisis cualitativo de fallos.
+- **Frontend Interactivo (Modo Oscuro):** Cinco pestañas con analizador en tiempo real, visualizador dinámico de NLP, dashboard de métricas con matriz de confusión, análisis cualitativo de fallos y el Agente Auditor IA.
 - **Agente Auditor IA (Proyecto Final):** Orquestador basado en **Plan-and-Execute** + **Paralelización** con Google Gemini (`src/agent/`), conectado al clasificador real de SaborIA, replanificación ante baja confianza o fallo, límite de herramientas y registro persistente en `logs/agent_traces.jsonl`.
 - **Calidad de Código y Reproducibilidad:** Batería de **52 pruebas automatizadas** con `pytest` y serialización de modelos con `joblib`.
 
@@ -73,8 +73,8 @@
 
 ### Paso 1: Clonar el repositorio
 ```bash
-git clone https://github.com/Nicolas-zv/SaborIA.git
-cd SaborIA
+git clone https://github.com/torrezrobert/SaborIA-Agente.git
+cd SaborIA-Agente
 ```
 
 ### Paso 2: Crear y activar el entorno virtual
@@ -215,6 +215,7 @@ SaborIA/
 │   ├── DATASET.md                  # Documentación del dataset gastronómico
 │   ├── informe_tecnico.md          # Informe técnico del 1er parcial
 │   ├── informe_proyecto_final.md   # Informe técnico del Agente IA (Proyecto Final)
+│   ├── Informe_Proyecto_Final_SaborIA.pdf  # Informe técnico final en formato PDF
 │   └── SaborIA_Mejorado.pptx       # Diapositivas de presentación del proyecto
 ├── frontend/
 │   ├── index.html                  # Interfaz web principal
@@ -267,3 +268,4 @@ Para consultar el registro de commits, responsabilidades por etapa y trazabilida
 - Consulta **[CONTRIBUCIONES.md](CONTRIBUCIONES.md)**.
 - Consulta el informe técnico del 1er parcial en **[docs/informe_tecnico.md](docs/informe_tecnico.md)**.
 - Consulta el informe técnico del Agente IA (Proyecto Final) en **[docs/informe_proyecto_final.md](docs/informe_proyecto_final.md)**.
+- Descarga o revisa la versión formal entregable en PDF en **[docs/Informe_Proyecto_Final_SaborIA.pdf](docs/Informe_Proyecto_Final_SaborIA.pdf)**.
